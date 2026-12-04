@@ -9,10 +9,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/internal/config"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/mediator/database"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/pkg/constants"
+	"github.com/google/uuid"
 )
 
 type ConnectionManager struct {
@@ -61,6 +61,15 @@ func (c *ConnectionManager) StoreConnection(protocol string, remoteDid string, t
 }
 
 func (c *ConnectionManager) Connect(host string, mediatorPeerDid string, peerdid string, bearer string) (string, error) {
+	// An existing local connection must be rejected before the remote mediator
+	// creates another relationship. StoreConnection still checks at insertion.
+	exists, err := c.database.IsMediated(mediatorPeerDid)
+	if err != nil {
+		return "", ERROR_INTERNAL
+	}
+	if exists {
+		return "", ERROR_CONNECTION_ALREADY_EXISTS
+	}
 
 	var mediatonRequest = make(map[string]interface{})
 	mediatonRequest["id"] = uuid.NewString()

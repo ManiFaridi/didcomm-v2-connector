@@ -116,6 +116,18 @@ func ReceiveMessage(mediator *mediator.Mediator) {
 	wg.Wait()
 }
 
+func cloudEventProperties(mediatee *database.Mediatee) map[string]string {
+	// Cassandra returns an empty properties column as nil. Do not write to it
+	// or mutate the caller's connection while assembling notification metadata.
+	properties := make(map[string]string, len(mediatee.Properties)+2)
+	for key, value := range mediatee.Properties {
+		properties[key] = value
+	}
+	properties["routingKey"] = mediatee.RoutingKey
+	properties["remoteDid"] = mediatee.RemoteDid
+	return properties
+}
+
 func sendCloudEvent(message any, mediatee *database.Mediatee, topic string) (err error) {
 	if topic == "" {
 		topic = "default-http"
@@ -137,10 +149,7 @@ func sendCloudEvent(message any, mediatee *database.Mediatee, topic string) (err
 
 	config.Logger.Info(fmt.Sprintf("message to send as cloud event: %s", message))
 
-	mediatee.Properties["routingKey"] = mediatee.RoutingKey
-	mediatee.Properties["remoteDid"] = mediatee.RemoteDid
-
-	jsonData, err := json.Marshal(mediatee.Properties)
+	jsonData, err := json.Marshal(cloudEventProperties(mediatee))
 
 	if err != nil {
 		config.Logger.Error("cant marshal properties", "msg", err)
