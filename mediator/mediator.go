@@ -92,7 +92,7 @@ func (m *Mediator) CreateMediatorService() (service []didcomm.Service, err error
 	s, err := CreateServiceEntry()
 
 	if err != nil {
-		config.Logger.Error("can not join url path", err)
+		config.Logger.Error("can not join url path", "error", err)
 		return nil, err
 	}
 

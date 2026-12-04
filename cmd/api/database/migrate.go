@@ -92,7 +92,7 @@ func createKeySpace() {
 
 	session, err := cluster.CreateSession()
 	if err != nil {
-		config.Logger.Error("Error while creating session", err)
+		config.Logger.Error("Error while creating session", "error", err)
 		panic("Error creating cassandra session")
 	}
 	defer session.Close()

@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/google/uuid"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/didcomm"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/internal/config"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/mediator"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/pkg/constants"
 	"github.com/eclipse-xfsc/didcomm-v2-connector/pkg/messaging"
+	"github.com/google/uuid"
 )
 
 // update model
@@ -283,7 +283,7 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 		}
 		bodyJson, err := json.Marshal(b)
 		if err != nil {
-			config.Logger.Error("Can not marshal string", err)
+			config.Logger.Error("Can not marshal string", "error", err)
 			return PR_INTERNAL_SERVER_ERROR, err
 		}
 		response = didcomm.Message{
@@ -298,12 +298,12 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	ok, err := h.mediator.Database.IsMediated(*message.From)
 
 	if err != nil {
-		config.Logger.Error("error during mediatee check", err)
+		config.Logger.Error("error during mediatee check", "error", err)
 		return PR_INVALID_REQUEST, err
 	}
 
 	if ok {
-		config.Logger.Error("Connection already exists", err)
+		config.Logger.Error("Connection already exists", "error", err)
 		return PR_INVALID_REQUEST, err
 	}
 
@@ -312,13 +312,13 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	invitation, err := h.mediator.Database.GetMediatee(id)
 
 	if err != nil {
-		config.Logger.Error("invitation not found", err)
+		config.Logger.Error("invitation not found", "error", err)
 		return PR_INVALID_REQUEST, err
 	}
 
 	service, err := h.mediator.CreateMediatorService()
 	if err != nil {
-		config.Logger.Error("Mediator service creation failed", err)
+		config.Logger.Error("Mediator service creation failed", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 
@@ -339,12 +339,12 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 
 	bodyJson, err := json.Marshal(b)
 	if err != nil {
-		config.Logger.Error("Can not marshal string", err)
+		config.Logger.Error("Can not marshal string", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 	err = db.SetRoutingKey(*message.From, routingKey)
 	if err != nil {
-		config.Logger.Error("Can not add meediatee to db", err)
+		config.Logger.Error("Can not add meediatee to db", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 
@@ -359,7 +359,7 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	err = h.mediator.ConnectionManager.StoreConnection(invitation.Protocol, *message.From, invitation.Topic, invitation.Properties, invitation.EventType, []string{routingKey}, invitation.Group)
 
 	if err != nil {
-		config.Logger.Error("error finalizing mediatee", err)
+		config.Logger.Error("error finalizing mediatee", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 
@@ -368,7 +368,7 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	key, err := db.GetRoutingKey(*message.From)
 
 	if err != nil {
-		config.Logger.Error("Can not get routing key from db", err)
+		config.Logger.Error("Can not get routing key from db", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 
@@ -385,7 +385,7 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	mediatee, err := h.mediator.Database.GetMediatee(*message.From)
 
 	if err != nil {
-		config.Logger.Error("error getting mediatee", err)
+		config.Logger.Error("error getting mediatee", "error", err)
 		return PR_INTERNAL_SERVER_ERROR, err
 	}
 

@@ -20,7 +20,9 @@ import (
 	"unsafe"
 )
 
-type RustBuffer = C.RustBuffer
+// RustBuffer is a local type so its methods remain valid with Go 1.24+.
+// Convert explicitly at the C boundary; the underlying ABI is unchanged.
+type RustBuffer C.RustBuffer
 
 type RustBufferI interface {
 	AsReader() *bytes.Reader
@@ -58,7 +60,7 @@ func (cb RustBuffer) AsReader() *bytes.Reader {
 
 func (cb RustBuffer) Free() {
 	rustCall(func(status *C.RustCallStatus) bool {
-		C.ffi_didcomm_uniffi_rustbuffer_free(cb, status)
+		C.ffi_didcomm_uniffi_rustbuffer_free(C.RustBuffer(cb), status)
 		return false
 	})
 }
@@ -83,7 +85,7 @@ func bytesToRustBuffer(b []byte) RustBuffer {
 	}
 
 	return rustCall(func(status *C.RustCallStatus) RustBuffer {
-		return C.ffi_didcomm_uniffi_rustbuffer_from_bytes(foreign, status)
+		return RustBuffer(C.ffi_didcomm_uniffi_rustbuffer_from_bytes(foreign, status))
 	})
 }
 
@@ -151,13 +153,13 @@ func checkCallStatus(converter BufLifter[error], status C.RustCallStatus) error 
 	case 0:
 		return nil
 	case 1:
-		return converter.Lift(status.errorBuf)
+		return converter.Lift(RustBuffer(status.errorBuf))
 	case 2:
 		// when the rust code sees a panic, it tries to construct a rustbuffer
 		// with the message.  but if that code panics, then it just sends back
 		// an empty buffer.
 		if status.errorBuf.len > 0 {
-			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(status.errorBuf)))
+			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(RustBuffer(status.errorBuf))))
 		} else {
 			panic(fmt.Errorf("Rust panicked while handling Rust panic"))
 		}
@@ -177,7 +179,7 @@ func checkCallStatusUnknown(status C.RustCallStatus) error {
 		// with the message.  but if that code panics, then it just sends back
 		// an empty buffer.
 		if status.errorBuf.len > 0 {
-			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(status.errorBuf)))
+			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(RustBuffer(status.errorBuf))))
 		} else {
 			panic(fmt.Errorf("Rust panicked while handling Rust panic"))
 		}
@@ -859,8 +861,8 @@ func (_self *DidComm) PackEncrypted(msg Message, to string, from *string, signBy
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_encrypted(
-			_pointer, FfiConverterTypeMessageINSTANCE.Lower(msg), FfiConverterStringINSTANCE.Lower(to), FfiConverterOptionalStringINSTANCE.Lower(from), FfiConverterOptionalStringINSTANCE.Lower(signBy), FfiConverterTypePackEncryptedOptionsINSTANCE.Lower(options), FfiConverterCallbackInterfaceOnPackEncryptedResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_encrypted(
+			_pointer, C.RustBuffer(FfiConverterTypeMessageINSTANCE.Lower(msg)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(to)), C.RustBuffer(FfiConverterOptionalStringINSTANCE.Lower(from)), C.RustBuffer(FfiConverterOptionalStringINSTANCE.Lower(signBy)), C.RustBuffer(FfiConverterTypePackEncryptedOptionsINSTANCE.Lower(options)), FfiConverterCallbackInterfaceOnPackEncryptedResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -868,8 +870,8 @@ func (_self *DidComm) PackFromPrior(msg FromPrior, issuerKid *string, cb OnFromP
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_from_prior(
-			_pointer, FfiConverterTypeFromPriorINSTANCE.Lower(msg), FfiConverterOptionalStringINSTANCE.Lower(issuerKid), FfiConverterCallbackInterfaceOnFromPriorPackResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_from_prior(
+			_pointer, C.RustBuffer(FfiConverterTypeFromPriorINSTANCE.Lower(msg)), C.RustBuffer(FfiConverterOptionalStringINSTANCE.Lower(issuerKid)), FfiConverterCallbackInterfaceOnFromPriorPackResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -877,8 +879,8 @@ func (_self *DidComm) PackPlaintext(msg Message, cb OnPackPlaintextResult) Error
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_plaintext(
-			_pointer, FfiConverterTypeMessageINSTANCE.Lower(msg), FfiConverterCallbackInterfaceOnPackPlaintextResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_plaintext(
+			_pointer, C.RustBuffer(FfiConverterTypeMessageINSTANCE.Lower(msg)), FfiConverterCallbackInterfaceOnPackPlaintextResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -886,8 +888,8 @@ func (_self *DidComm) PackSigned(msg Message, signBy string, cb OnPackSignedResu
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_signed(
-			_pointer, FfiConverterTypeMessageINSTANCE.Lower(msg), FfiConverterStringINSTANCE.Lower(signBy), FfiConverterCallbackInterfaceOnPackSignedResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_pack_signed(
+			_pointer, C.RustBuffer(FfiConverterTypeMessageINSTANCE.Lower(msg)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(signBy)), FfiConverterCallbackInterfaceOnPackSignedResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -895,8 +897,8 @@ func (_self *DidComm) Unpack(msg string, options UnpackOptions, cb OnUnpackResul
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_unpack(
-			_pointer, FfiConverterStringINSTANCE.Lower(msg), FfiConverterTypeUnpackOptionsINSTANCE.Lower(options), FfiConverterCallbackInterfaceOnUnpackResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_unpack(
+			_pointer, C.RustBuffer(FfiConverterStringINSTANCE.Lower(msg)), C.RustBuffer(FfiConverterTypeUnpackOptionsINSTANCE.Lower(options)), FfiConverterCallbackInterfaceOnUnpackResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -904,8 +906,8 @@ func (_self *DidComm) UnpackFromPrior(fromPriorJwt string, cb OnFromPriorUnpackR
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_unpack_from_prior(
-			_pointer, FfiConverterStringINSTANCE.Lower(fromPriorJwt), FfiConverterCallbackInterfaceOnFromPriorUnpackResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_unpack_from_prior(
+			_pointer, C.RustBuffer(FfiConverterStringINSTANCE.Lower(fromPriorJwt)), FfiConverterCallbackInterfaceOnFromPriorUnpackResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -913,8 +915,8 @@ func (_self *DidComm) WrapInForward(msg string, headers map[string]JsonValue, to
 	_pointer := _self.ffiObject.incrementPointer("*DidComm")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_didcomm_wrap_in_forward(
-			_pointer, FfiConverterStringINSTANCE.Lower(msg), FfiConverterMapStringTypeJsonValueINSTANCE.Lower(headers), FfiConverterStringINSTANCE.Lower(to), FfiConverterSequenceStringINSTANCE.Lower(routingKeys), FfiConverterTypeAnonCryptAlgINSTANCE.Lower(encAlgAnon), FfiConverterCallbackInterfaceOnWrapInForwardResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_didcomm_wrap_in_forward(
+			_pointer, C.RustBuffer(FfiConverterStringINSTANCE.Lower(msg)), C.RustBuffer(FfiConverterMapStringTypeJsonValueINSTANCE.Lower(headers)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(to)), C.RustBuffer(FfiConverterSequenceStringINSTANCE.Lower(routingKeys)), C.RustBuffer(FfiConverterTypeAnonCryptAlgINSTANCE.Lower(encAlgAnon)), FfiConverterCallbackInterfaceOnWrapInForwardResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -968,7 +970,7 @@ type ExampleDidResolver struct {
 
 func NewExampleDidResolver(knownDids []DidDoc) *ExampleDidResolver {
 	return FfiConverterExampleDIDResolverINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) unsafe.Pointer {
-		return C.uniffi_didcomm_uniffi_fn_constructor_exampledidresolver_new(FfiConverterSequenceTypeDIDDocINSTANCE.Lower(knownDids), _uniffiStatus)
+		return C.uniffi_didcomm_uniffi_fn_constructor_exampledidresolver_new(C.RustBuffer(FfiConverterSequenceTypeDIDDocINSTANCE.Lower(knownDids)), _uniffiStatus)
 	}))
 }
 
@@ -976,8 +978,8 @@ func (_self *ExampleDidResolver) Resolve(did string, cb *OnDidResolverResult) Er
 	_pointer := _self.ffiObject.incrementPointer("*ExampleDidResolver")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_exampledidresolver_resolve(
-			_pointer, FfiConverterStringINSTANCE.Lower(did), FfiConverterOnDIDResolverResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_exampledidresolver_resolve(
+			_pointer, C.RustBuffer(FfiConverterStringINSTANCE.Lower(did)), FfiConverterOnDIDResolverResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -1031,7 +1033,7 @@ type ExampleSecretsResolver struct {
 
 func NewExampleSecretsResolver(knownSecrets []Secret) *ExampleSecretsResolver {
 	return FfiConverterExampleSecretsResolverINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) unsafe.Pointer {
-		return C.uniffi_didcomm_uniffi_fn_constructor_examplesecretsresolver_new(FfiConverterSequenceTypeSecretINSTANCE.Lower(knownSecrets), _uniffiStatus)
+		return C.uniffi_didcomm_uniffi_fn_constructor_examplesecretsresolver_new(C.RustBuffer(FfiConverterSequenceTypeSecretINSTANCE.Lower(knownSecrets)), _uniffiStatus)
 	}))
 }
 
@@ -1039,8 +1041,8 @@ func (_self *ExampleSecretsResolver) FindSecrets(secretIds []string, cb *OnFindS
 	_pointer := _self.ffiObject.incrementPointer("*ExampleSecretsResolver")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_examplesecretsresolver_find_secrets(
-			_pointer, FfiConverterSequenceStringINSTANCE.Lower(secretIds), FfiConverterOnFindSecretsResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_examplesecretsresolver_find_secrets(
+			_pointer, C.RustBuffer(FfiConverterSequenceStringINSTANCE.Lower(secretIds)), FfiConverterOnFindSecretsResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -1048,8 +1050,8 @@ func (_self *ExampleSecretsResolver) GetSecret(secretId string, cb *OnGetSecretR
 	_pointer := _self.ffiObject.incrementPointer("*ExampleSecretsResolver")
 	defer _self.ffiObject.decrementPointer()
 	return FfiConverterTypeErrorCodeINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
-		return C.uniffi_didcomm_uniffi_fn_method_examplesecretsresolver_get_secret(
-			_pointer, FfiConverterStringINSTANCE.Lower(secretId), FfiConverterOnGetSecretResultINSTANCE.Lower(cb), _uniffiStatus)
+		return RustBuffer(C.uniffi_didcomm_uniffi_fn_method_examplesecretsresolver_get_secret(
+			_pointer, C.RustBuffer(FfiConverterStringINSTANCE.Lower(secretId)), FfiConverterOnGetSecretResultINSTANCE.Lower(cb), _uniffiStatus))
 	}))
 }
 
@@ -1106,7 +1108,7 @@ func (_self *OnDidResolverResult) Error(err *ErrorKind, msg string) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_ondidresolverresult_error(
-			_pointer, FfiConverterTypeErrorKindINSTANCE.Lower(err), FfiConverterStringINSTANCE.Lower(msg), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterTypeErrorKindINSTANCE.Lower(err)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(msg)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -1117,7 +1119,7 @@ func (_self *OnDidResolverResult) Success(result *DidDoc) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_ondidresolverresult_success(
-			_pointer, FfiConverterOptionalTypeDIDDocINSTANCE.Lower(result), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterOptionalTypeDIDDocINSTANCE.Lower(result)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -1176,7 +1178,7 @@ func (_self *OnFindSecretsResult) Error(err *ErrorKind, msg string) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_onfindsecretsresult_error(
-			_pointer, FfiConverterTypeErrorKindINSTANCE.Lower(err), FfiConverterStringINSTANCE.Lower(msg), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterTypeErrorKindINSTANCE.Lower(err)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(msg)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -1187,7 +1189,7 @@ func (_self *OnFindSecretsResult) Success(result []string) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_onfindsecretsresult_success(
-			_pointer, FfiConverterSequenceStringINSTANCE.Lower(result), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterSequenceStringINSTANCE.Lower(result)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -1246,7 +1248,7 @@ func (_self *OnGetSecretResult) Error(err *ErrorKind, msg string) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_ongetsecretresult_error(
-			_pointer, FfiConverterTypeErrorKindINSTANCE.Lower(err), FfiConverterStringINSTANCE.Lower(msg), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterTypeErrorKindINSTANCE.Lower(err)), C.RustBuffer(FfiConverterStringINSTANCE.Lower(msg)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -1257,7 +1259,7 @@ func (_self *OnGetSecretResult) Success(result *Secret) error {
 	defer _self.ffiObject.decrementPointer()
 	_, _uniffiErr := rustCallWithError(FfiConverterTypeErrorKind{}, func(_uniffiStatus *C.RustCallStatus) bool {
 		C.uniffi_didcomm_uniffi_fn_method_ongetsecretresult_success(
-			_pointer, FfiConverterOptionalTypeSecretINSTANCE.Lower(result), _uniffiStatus)
+			_pointer, C.RustBuffer(FfiConverterOptionalTypeSecretINSTANCE.Lower(result)), _uniffiStatus)
 		return false
 	})
 	return _uniffiErr
@@ -3040,7 +3042,7 @@ func didcomm_uniffi_cgo_DIDResolver(handle C.uint64_t, method C.int32_t, argsPtr
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceDIDResolverINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceDIDResolverINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3062,7 +3064,7 @@ func (foreignCallbackCallbackInterfaceDIDResolver) InvokeResolve(callback DidRes
 	reader := bytes.NewReader(args)
 	result := callback.Resolve(FfiConverterStringINSTANCE.Read(reader), FfiConverterOnDIDResolverResultINSTANCE.Read(reader))
 
-	*outBuf = LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result)
+	*outBuf = C.RustBuffer(LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result))
 	return uniffiCallbackResultSuccess
 }
 
@@ -3105,7 +3107,7 @@ func didcomm_uniffi_cgo_OnFromPriorPackResult(handle C.uint64_t, method C.int32_
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnFromPriorPackResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnFromPriorPackResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3188,7 +3190,7 @@ func didcomm_uniffi_cgo_OnFromPriorUnpackResult(handle C.uint64_t, method C.int3
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnFromPriorUnpackResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnFromPriorUnpackResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3271,7 +3273,7 @@ func didcomm_uniffi_cgo_OnPackEncryptedResult(handle C.uint64_t, method C.int32_
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnPackEncryptedResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnPackEncryptedResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3354,7 +3356,7 @@ func didcomm_uniffi_cgo_OnPackPlaintextResult(handle C.uint64_t, method C.int32_
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnPackPlaintextResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnPackPlaintextResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3437,7 +3439,7 @@ func didcomm_uniffi_cgo_OnPackSignedResult(handle C.uint64_t, method C.int32_t, 
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnPackSignedResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnPackSignedResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3520,7 +3522,7 @@ func didcomm_uniffi_cgo_OnUnpackResult(handle C.uint64_t, method C.int32_t, args
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnUnpackResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnUnpackResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3603,7 +3605,7 @@ func didcomm_uniffi_cgo_OnWrapInForwardResult(handle C.uint64_t, method C.int32_
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceOnWrapInForwardResultINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceOnWrapInForwardResultINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3686,7 +3688,7 @@ func didcomm_uniffi_cgo_SecretsResolver(handle C.uint64_t, method C.int32_t, arg
 	case 0:
 		// 0 means Rust is done with the callback, and the callback
 		// can be dropped by the foreign language.
-		*outBuf = FfiConverterCallbackInterfaceSecretsResolverINSTANCE.drop(uint64(handle))
+		*outBuf = C.RustBuffer(FfiConverterCallbackInterfaceSecretsResolverINSTANCE.drop(uint64(handle)))
 		// See docs of ForeignCallback in `uniffi/src/ffi/foreigncallbacks.rs`
 		return C.int32_t(uniffiIdxCallbackFree)
 
@@ -3713,14 +3715,14 @@ func (foreignCallbackCallbackInterfaceSecretsResolver) InvokeGetSecret(callback 
 	reader := bytes.NewReader(args)
 	result := callback.GetSecret(FfiConverterStringINSTANCE.Read(reader), FfiConverterOnGetSecretResultINSTANCE.Read(reader))
 
-	*outBuf = LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result)
+	*outBuf = C.RustBuffer(LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result))
 	return uniffiCallbackResultSuccess
 }
 func (foreignCallbackCallbackInterfaceSecretsResolver) InvokeFindSecrets(callback SecretsResolver, args []byte, outBuf *C.RustBuffer) uniffiCallbackResult {
 	reader := bytes.NewReader(args)
 	result := callback.FindSecrets(FfiConverterSequenceStringINSTANCE.Read(reader), FfiConverterOnFindSecretsResultINSTANCE.Read(reader))
 
-	*outBuf = LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result)
+	*outBuf = C.RustBuffer(LowerIntoRustBuffer[ErrorCode](FfiConverterTypeErrorCodeINSTANCE, result))
 	return uniffiCallbackResultSuccess
 }
 

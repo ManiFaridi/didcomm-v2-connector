@@ -435,7 +435,7 @@ func (app *application) AcceptConnection(context *gin.Context) {
 	err = json.Unmarshal([]byte(msg.Body), &bodyJson)
 
 	if err != nil {
-		config.Logger.Error("error unmarshalling", err)
+		config.Logger.Error("error unmarshalling", "error", err)
 		context.Status(http.StatusInternalServerError)
 		return
 	}
@@ -443,7 +443,7 @@ func (app *application) AcceptConnection(context *gin.Context) {
 	s, err := mediator.CreateServiceEntry()
 
 	if err != nil {
-		config.Logger.Error("cant create Service", err)
+		config.Logger.Error("cant create Service", "error", err)
 		context.Status(http.StatusInternalServerError)
 		return
 	}
@@ -451,7 +451,7 @@ func (app *application) AcceptConnection(context *gin.Context) {
 	orgPeerDid, err := mediator.NumAlgo2([]didcomm.Service{s}, app.mediator.SecretsResolver, app.mediator.DidResolver)
 
 	if err != nil {
-		config.Logger.Error("cant generate peer did", err)
+		config.Logger.Error("cant generate peer did", "error", err)
 		context.Status(http.StatusInternalServerError)
 		return
 	}
@@ -465,7 +465,7 @@ func (app *application) AcceptConnection(context *gin.Context) {
 			context.Status(http.StatusConflict)
 			return
 		}
-		config.Logger.Error("cant connect to the peer", err, "url", connectUrl)
+		config.Logger.Error("cant connect to the peer", "error", err, "url", connectUrl)
 		context.Status(http.StatusInternalServerError)
 		return
 	}

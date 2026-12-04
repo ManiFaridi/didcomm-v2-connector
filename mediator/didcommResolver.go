@@ -86,13 +86,13 @@ func (u *UniverseDidResolver) Resolve(did string, cb *didcomm.OnDidResolverResul
 		errorKind := didcomm.NewErrorKindSecretNotFound()
 		err = cb.Error(errorKind, err.Error())
 		if err != nil {
-			config.Logger.Error("Resolve did callback error not working", err)
+			config.Logger.Error("Resolve did callback error not working", "error", err)
 		}
 		return didcomm.ErrorCodeError
 	} else {
 		err = cb.Success(didDoc)
 		if err != nil {
-			config.Logger.Error("Resolve did callback success not working", err)
+			config.Logger.Error("Resolve did callback success not working", "error", err)
 		}
 		return didcomm.ErrorCodeSuccess
 	}

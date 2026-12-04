@@ -8,7 +8,30 @@ on:
   workflow_dispatch:
   
 jobs:
-  call-go-tests:
-    uses: eclipse-xfsc/dev-ops/.github/workflows/go-test.yml@main
-    with:
-      go-version: '1.24'
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CGO_ENABLED: '1'
+      LD_LIBRARY_PATH: ${{ github.workspace }}/didcomm/lib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.2'
+      - name: Check out the native library source
+        uses: actions/checkout@v4
+        with:
+          repository: esatus/didcomm-rust
+          ref: 69c53f03901db2f79058b7ef1ff9da63c01fb30f
+          path: .ci/didcomm-rust
+      - name: Build the native library
+        working-directory: .ci/didcomm-rust/uniffi
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          cp "$GITHUB_WORKSPACE/ci/didcomm-rust.Cargo.lock" Cargo.lock
+          cargo +1.100.1 build --release --locked
+          mkdir -p "$GITHUB_WORKSPACE/didcomm/lib"
+          cp target/release/libdidcomm_uniffi.so "$GITHUB_WORKSPACE/didcomm/lib/"
+      - name: Run all Go tests with the race detector
+        run: go test -mod=mod -race -count=1 -timeout=90s ./...

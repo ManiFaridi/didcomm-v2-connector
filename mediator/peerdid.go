@@ -24,14 +24,14 @@ func NumAlgo2(services []didcomm.Service, secretResolver secretsresolver.Adapter
 
 	encPub, encPriv, err := generateX25519Base58BTC()
 	if err != nil {
-		config.Logger.Error("Error generating X25518 keypair:", err)
+		config.Logger.Error("Error generating X25518 keypair:", "error", err)
 		return
 	}
 	encSecret := *createSecretFromKeyPair(encPub, encPriv, didcomm.SecretTypeX25519KeyAgreementKey2020)
 
 	signPub, singPriv, err := generateEd25519Base58BTC()
 	if err != nil {
-		config.Logger.Error("Error generating Ed25519 keypair:", err)
+		config.Logger.Error("Error generating Ed25519 keypair:", "error", err)
 		return
 	}
 	signSecret := *createSecretFromKeyPair(signPub, singPriv, didcomm.SecretTypeEd25519VerificationKey2020)
@@ -40,7 +40,7 @@ func NumAlgo2(services []didcomm.Service, secretResolver secretsresolver.Adapter
 
 	didDoc, err := didResolver.ResolveDid(peerDid)
 	if err != nil {
-		config.Logger.Error("Error resolving peer DID:", err)
+		config.Logger.Error("Error resolving peer DID:", "error", err)
 		return
 	}
 
@@ -54,7 +54,7 @@ func NumAlgo2(services []didcomm.Service, secretResolver secretsresolver.Adapter
 				secret.Id = key.Id
 				err = secretResolver.StoreSecret(secret)
 				if err != nil {
-					config.Logger.Error("Error storing secret:", err)
+					config.Logger.Error("Error storing secret:", "error", err)
 					return
 				}
 			}
@@ -143,7 +143,7 @@ func encodeServiceToB64URL(service didcomm.Service) (multibaseService string) {
 
 	json, err := json.Marshal(shortServiceStruct)
 	if err != nil {
-		config.Logger.Error("Error marshalling didcomm service:", err)
+		config.Logger.Error("Error marshalling didcomm service:", "error", err)
 		return
 	}
 	m := base64.RawURLEncoding.EncodeToString(json)
@@ -179,7 +179,7 @@ func createSecretFromKeyPair(public string, private string, t didcomm.SecretType
 func GenerateSignedToken(did string, payload jwt.MapClaims, secretResolver secretsresolver.Adapter, didResolver DidResolver) (string, error) {
 	doc, err := didResolver.ResolveDid(did)
 	if err != nil {
-		config.Logger.Error("Error resolving peer DID:", err)
+		config.Logger.Error("Error resolving peer DID:", "error", err)
 		return "", err
 	}
 
@@ -208,7 +208,7 @@ func GenerateSignedToken(did string, payload jwt.MapClaims, secretResolver secre
 func VerifySignedToken(tokenString, did string, secretResolver secretsresolver.Adapter, didResolver DidResolver) (string, error) {
 	doc, err := didResolver.ResolveDid(did)
 	if err != nil {
-		config.Logger.Error("Error resolving peer DID:", err)
+		config.Logger.Error("Error resolving peer DID:", "error", err)
 		return "", err
 	}
 

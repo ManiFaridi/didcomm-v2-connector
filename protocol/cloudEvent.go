@@ -37,7 +37,7 @@ func SendMessage(message map[string]interface{}, mediatee *database.Mediatee) er
 
 func ReceiveMessage(mediator *mediator.Mediator) {
 
-	config.Logger.Info("Start messaging", "context")
+	config.Logger.Info("Start messaging")
 
 	topic := config.CurrentConfiguration.CloudForwarding.Nats.Topic
 
