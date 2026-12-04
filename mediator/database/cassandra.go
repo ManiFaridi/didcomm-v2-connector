@@ -515,28 +515,6 @@ func (db *Cassandra) RemoteDidBelongsToMessage(remoteDid string, messageId strin
 
 // Help Functions
 
-func (db *Cassandra) getMediateeGroup(group string) (*Mediatee, error) {
-	logTag := "getAttachmentById"
-	config.Logger.Info(logTag, "Start", true, "group", group)
-	query := "SELECT * FROM mediatees WHERE group = ? ; "
-	iter := db.session.Query(query, group).Iter()
-	datasets, err := readMediateeRows(iter)
-	if err != nil {
-		config.Logger.Error(logTag, "Error", err)
-		return &Mediatee{}, err
-	}
-	switch len(datasets) {
-	case 0:
-		config.Logger.Info(logTag, "End", "No datasets found with that id")
-		return nil, nil
-	case 1:
-		config.Logger.Info(logTag, "End", true)
-		return &datasets[0], nil
-	default:
-		return nil, errors.New(logTag + ". End - Multiple datasets found with that id")
-	}
-}
-
 func (db *Cassandra) getMediatee(remoteDid string) (*Mediatee, error) {
 	logTag := "getAttachmentById"
 	config.Logger.Info(logTag, "Start", true, "remoteDid", remoteDid)
@@ -579,7 +557,7 @@ func readMediateeRows(iter *gocql.Iter) (datasets []Mediatee, err error) {
 			Added:         m["added"].(time.Time),
 			Topic:         m["topic"].(string),
 			EventType:     m["eventtype"].(string),
-			Group: 		   m["group"].(string),
+			Group:         m["group"].(string),
 		})
 		m = map[string]interface{}{}
 	}

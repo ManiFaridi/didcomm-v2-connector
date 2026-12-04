@@ -25,37 +25,44 @@ func NewConnectionManager(database database.Adapter) *ConnectionManager {
 	}
 }
 
-var ERROR_PROTOCOL_NOT_SUPPORTED = errors.New("protocol not supported")
-var ERROR_INTERNAL = errors.New("internal error")
-var ERROR_CONNECTION_ALREADY_EXISTS = errors.New("connection already exists")
+var ErrProtocolNotSupported = errors.New("protocol not supported")
+var ErrInternal = errors.New("internal error")
+var ErrConnectionAlreadyExists = errors.New("connection already exists")
+
+// Compatibility names retain the same sentinel values for existing callers.
+var (
+	ERROR_PROTOCOL_NOT_SUPPORTED    = ErrProtocolNotSupported
+	ERROR_INTERNAL                  = ErrInternal
+	ERROR_CONNECTION_ALREADY_EXISTS = ErrConnectionAlreadyExists
+)
 
 func (c *ConnectionManager) StoreConnection(protocol string, remoteDid string, topic string, properties map[string]string, eventType string, recipients []string, group string) (err error) {
 	switch config.CurrentConfiguration.CloudForwarding.Protocol {
 	case config.HTTP:
 		if protocol != config.HTTP {
-			return ERROR_PROTOCOL_NOT_SUPPORTED
+			return ErrProtocolNotSupported
 		}
 	case config.NATS:
 		if protocol != config.NATS {
-			return ERROR_PROTOCOL_NOT_SUPPORTED
+			return ErrProtocolNotSupported
 		}
 	case "hybrid":
 		if protocol != config.HTTP && protocol != config.NATS {
-			return ERROR_PROTOCOL_NOT_SUPPORTED
+			return ErrProtocolNotSupported
 		}
 	default:
-		return ERROR_PROTOCOL_NOT_SUPPORTED
+		return ErrProtocolNotSupported
 	}
 	isMediated, err := c.database.IsMediated(remoteDid)
 	if err != nil {
-		return ERROR_INTERNAL
+		return ErrInternal
 	}
 	if isMediated {
-		return ERROR_CONNECTION_ALREADY_EXISTS
+		return ErrConnectionAlreadyExists
 	}
 	err = c.database.AddMediatee(database.Mediatee{RemoteDid: remoteDid, Protocol: protocol, Topic: topic, EventType: eventType, Properties: properties, RecipientDids: recipients, Group: group})
 	if err != nil {
-		return ERROR_INTERNAL
+		return ErrInternal
 	}
 	return nil
 }
@@ -65,10 +72,10 @@ func (c *ConnectionManager) Connect(host string, mediatorPeerDid string, peerdid
 	// creates another relationship. StoreConnection still checks at insertion.
 	exists, err := c.database.IsMediated(mediatorPeerDid)
 	if err != nil {
-		return "", ERROR_INTERNAL
+		return "", ErrInternal
 	}
 	if exists {
-		return "", ERROR_CONNECTION_ALREADY_EXISTS
+		return "", ErrConnectionAlreadyExists
 	}
 
 	var mediatonRequest = make(map[string]interface{})
@@ -145,7 +152,7 @@ func GetHttpResult(input interface{}, url string, bearer string) (map[string]int
 		return nil, errors.Join(err, fmt.Errorf("failed to read response (status: %s) body", res.Status))
 	}
 	if res.StatusCode >= http.StatusMultipleChoices {
-		return nil, errors.New(fmt.Sprintf("error response (status: %s) body %s", res.Status, string(data)))
+		return nil, fmt.Errorf("error response (status: %s) body %s", res.Status, string(data))
 	}
 	derr := json.Unmarshal(data, &post)
 	if derr != nil {

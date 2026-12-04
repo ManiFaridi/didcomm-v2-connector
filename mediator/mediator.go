@@ -70,7 +70,7 @@ func (m *Mediator) createDidIfNeeded() {
 			panic("Mediator can not be used without a service")
 		}
 		// Create DID for mediator
-		peerDid, err = NumAlgo2(services, *&m.SecretsResolver, m.DidResolver)
+		peerDid, err = NumAlgo2(services, m.SecretsResolver, m.DidResolver)
 		if err != nil {
 			config.Logger.Error("Unable to create mediator DID", "msg", err)
 			panic("Mediator can not be used without a DID")

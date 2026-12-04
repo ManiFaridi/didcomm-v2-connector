@@ -135,7 +135,7 @@ func LiftFromRustBuffer[GoType any](bufReader BufReader[GoType], rbuf RustBuffer
 	if reader.Len() > 0 {
 		// TODO: Remove this
 		leftover, _ := io.ReadAll(reader)
-		panic(fmt.Errorf("Junk remaining in buffer after lifting: %s", string(leftover)))
+		panic(fmt.Errorf("junk remaining in buffer after lifting: %s", string(leftover)))
 	}
 	return item
 }
@@ -161,7 +161,7 @@ func checkCallStatus(converter BufLifter[error], status C.RustCallStatus) error 
 		if status.errorBuf.len > 0 {
 			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(RustBuffer(status.errorBuf))))
 		} else {
-			panic(fmt.Errorf("Rust panicked while handling Rust panic"))
+			panic(fmt.Errorf("native library panicked while handling a panic"))
 		}
 	default:
 		return fmt.Errorf("unknown status code: %d", status.code)
@@ -181,7 +181,7 @@ func checkCallStatusUnknown(status C.RustCallStatus) error {
 		if status.errorBuf.len > 0 {
 			panic(fmt.Errorf("%s", FfiConverterStringINSTANCE.Lift(RustBuffer(status.errorBuf))))
 		} else {
-			panic(fmt.Errorf("Rust panicked while handling Rust panic"))
+			panic(fmt.Errorf("native library panicked while handling a panic"))
 		}
 	default:
 		return fmt.Errorf("unknown status code: %d", status.code)
@@ -960,7 +960,7 @@ func (c FfiConverterDIDComm) Write(writer io.Writer, value *DidComm) {
 
 type FfiDestroyerDidComm struct{}
 
-func (_ FfiDestroyerDidComm) Destroy(value *DidComm) {
+func (FfiDestroyerDidComm) Destroy(value *DidComm) {
 	value.Destroy()
 }
 
@@ -1023,7 +1023,7 @@ func (c FfiConverterExampleDIDResolver) Write(writer io.Writer, value *ExampleDi
 
 type FfiDestroyerExampleDidResolver struct{}
 
-func (_ FfiDestroyerExampleDidResolver) Destroy(value *ExampleDidResolver) {
+func (FfiDestroyerExampleDidResolver) Destroy(value *ExampleDidResolver) {
 	value.Destroy()
 }
 
@@ -1095,7 +1095,7 @@ func (c FfiConverterExampleSecretsResolver) Write(writer io.Writer, value *Examp
 
 type FfiDestroyerExampleSecretsResolver struct{}
 
-func (_ FfiDestroyerExampleSecretsResolver) Destroy(value *ExampleSecretsResolver) {
+func (FfiDestroyerExampleSecretsResolver) Destroy(value *ExampleSecretsResolver) {
 	value.Destroy()
 }
 
@@ -1165,7 +1165,7 @@ func (c FfiConverterOnDIDResolverResult) Write(writer io.Writer, value *OnDidRes
 
 type FfiDestroyerOnDidResolverResult struct{}
 
-func (_ FfiDestroyerOnDidResolverResult) Destroy(value *OnDidResolverResult) {
+func (FfiDestroyerOnDidResolverResult) Destroy(value *OnDidResolverResult) {
 	value.Destroy()
 }
 
@@ -1235,7 +1235,7 @@ func (c FfiConverterOnFindSecretsResult) Write(writer io.Writer, value *OnFindSe
 
 type FfiDestroyerOnFindSecretsResult struct{}
 
-func (_ FfiDestroyerOnFindSecretsResult) Destroy(value *OnFindSecretsResult) {
+func (FfiDestroyerOnFindSecretsResult) Destroy(value *OnFindSecretsResult) {
 	value.Destroy()
 }
 
@@ -1305,7 +1305,7 @@ func (c FfiConverterOnGetSecretResult) Write(writer io.Writer, value *OnGetSecre
 
 type FfiDestroyerOnGetSecretResult struct{}
 
-func (_ FfiDestroyerOnGetSecretResult) Destroy(value *OnGetSecretResult) {
+func (FfiDestroyerOnGetSecretResult) Destroy(value *OnGetSecretResult) {
 	value.Destroy()
 }
 
@@ -1369,7 +1369,7 @@ func (c FfiConverterTypeAttachment) Write(writer io.Writer, value Attachment) {
 
 type FfiDestroyerTypeAttachment struct{}
 
-func (_ FfiDestroyerTypeAttachment) Destroy(value Attachment) {
+func (FfiDestroyerTypeAttachment) Destroy(value Attachment) {
 	value.Destroy()
 }
 
@@ -1409,7 +1409,7 @@ func (c FfiConverterTypeBase64AttachmentData) Write(writer io.Writer, value Base
 
 type FfiDestroyerTypeBase64AttachmentData struct{}
 
-func (_ FfiDestroyerTypeBase64AttachmentData) Destroy(value Base64AttachmentData) {
+func (FfiDestroyerTypeBase64AttachmentData) Destroy(value Base64AttachmentData) {
 	value.Destroy()
 }
 
@@ -1453,7 +1453,7 @@ func (c FfiConverterTypeDIDCommMessagingService) Write(writer io.Writer, value D
 
 type FfiDestroyerTypeDidCommMessagingService struct{}
 
-func (_ FfiDestroyerTypeDidCommMessagingService) Destroy(value DidCommMessagingService) {
+func (FfiDestroyerTypeDidCommMessagingService) Destroy(value DidCommMessagingService) {
 	value.Destroy()
 }
 
@@ -1505,7 +1505,7 @@ func (c FfiConverterTypeDIDDoc) Write(writer io.Writer, value DidDoc) {
 
 type FfiDestroyerTypeDidDoc struct{}
 
-func (_ FfiDestroyerTypeDidDoc) Destroy(value DidDoc) {
+func (FfiDestroyerTypeDidDoc) Destroy(value DidDoc) {
 	value.Destroy()
 }
 
@@ -1565,7 +1565,7 @@ func (c FfiConverterTypeFromPrior) Write(writer io.Writer, value FromPrior) {
 
 type FfiDestroyerTypeFromPrior struct{}
 
-func (_ FfiDestroyerTypeFromPrior) Destroy(value FromPrior) {
+func (FfiDestroyerTypeFromPrior) Destroy(value FromPrior) {
 	value.Destroy()
 }
 
@@ -1605,7 +1605,7 @@ func (c FfiConverterTypeJsonAttachmentData) Write(writer io.Writer, value JsonAt
 
 type FfiDestroyerTypeJsonAttachmentData struct{}
 
-func (_ FfiDestroyerTypeJsonAttachmentData) Destroy(value JsonAttachmentData) {
+func (FfiDestroyerTypeJsonAttachmentData) Destroy(value JsonAttachmentData) {
 	value.Destroy()
 }
 
@@ -1649,7 +1649,7 @@ func (c FfiConverterTypeLinksAttachmentData) Write(writer io.Writer, value Links
 
 type FfiDestroyerTypeLinksAttachmentData struct{}
 
-func (_ FfiDestroyerTypeLinksAttachmentData) Destroy(value LinksAttachmentData) {
+func (FfiDestroyerTypeLinksAttachmentData) Destroy(value LinksAttachmentData) {
 	value.Destroy()
 }
 
@@ -1733,7 +1733,7 @@ func (c FfiConverterTypeMessage) Write(writer io.Writer, value Message) {
 
 type FfiDestroyerTypeMessage struct{}
 
-func (_ FfiDestroyerTypeMessage) Destroy(value Message) {
+func (FfiDestroyerTypeMessage) Destroy(value Message) {
 	value.Destroy()
 }
 
@@ -1773,7 +1773,7 @@ func (c FfiConverterTypeMessagingServiceMetadata) Write(writer io.Writer, value 
 
 type FfiDestroyerTypeMessagingServiceMetadata struct{}
 
-func (_ FfiDestroyerTypeMessagingServiceMetadata) Destroy(value MessagingServiceMetadata) {
+func (FfiDestroyerTypeMessagingServiceMetadata) Destroy(value MessagingServiceMetadata) {
 	value.Destroy()
 }
 
@@ -1821,7 +1821,7 @@ func (c FfiConverterTypePackEncryptedMetadata) Write(writer io.Writer, value Pac
 
 type FfiDestroyerTypePackEncryptedMetadata struct{}
 
-func (_ FfiDestroyerTypePackEncryptedMetadata) Destroy(value PackEncryptedMetadata) {
+func (FfiDestroyerTypePackEncryptedMetadata) Destroy(value PackEncryptedMetadata) {
 	value.Destroy()
 }
 
@@ -1877,7 +1877,7 @@ func (c FfiConverterTypePackEncryptedOptions) Write(writer io.Writer, value Pack
 
 type FfiDestroyerTypePackEncryptedOptions struct{}
 
-func (_ FfiDestroyerTypePackEncryptedOptions) Destroy(value PackEncryptedOptions) {
+func (FfiDestroyerTypePackEncryptedOptions) Destroy(value PackEncryptedOptions) {
 	value.Destroy()
 }
 
@@ -1913,7 +1913,7 @@ func (c FfiConverterTypePackSignedMetadata) Write(writer io.Writer, value PackSi
 
 type FfiDestroyerTypePackSignedMetadata struct{}
 
-func (_ FfiDestroyerTypePackSignedMetadata) Destroy(value PackSignedMetadata) {
+func (FfiDestroyerTypePackSignedMetadata) Destroy(value PackSignedMetadata) {
 	value.Destroy()
 }
 
@@ -1957,7 +1957,7 @@ func (c FfiConverterTypeSecret) Write(writer io.Writer, value Secret) {
 
 type FfiDestroyerTypeSecret struct{}
 
-func (_ FfiDestroyerTypeSecret) Destroy(value Secret) {
+func (FfiDestroyerTypeSecret) Destroy(value Secret) {
 	value.Destroy()
 }
 
@@ -1997,7 +1997,7 @@ func (c FfiConverterTypeService) Write(writer io.Writer, value Service) {
 
 type FfiDestroyerTypeService struct{}
 
-func (_ FfiDestroyerTypeService) Destroy(value Service) {
+func (FfiDestroyerTypeService) Destroy(value Service) {
 	value.Destroy()
 }
 
@@ -2085,7 +2085,7 @@ func (c FfiConverterTypeUnpackMetadata) Write(writer io.Writer, value UnpackMeta
 
 type FfiDestroyerTypeUnpackMetadata struct{}
 
-func (_ FfiDestroyerTypeUnpackMetadata) Destroy(value UnpackMetadata) {
+func (FfiDestroyerTypeUnpackMetadata) Destroy(value UnpackMetadata) {
 	value.Destroy()
 }
 
@@ -2125,7 +2125,7 @@ func (c FfiConverterTypeUnpackOptions) Write(writer io.Writer, value UnpackOptio
 
 type FfiDestroyerTypeUnpackOptions struct{}
 
-func (_ FfiDestroyerTypeUnpackOptions) Destroy(value UnpackOptions) {
+func (FfiDestroyerTypeUnpackOptions) Destroy(value UnpackOptions) {
 	value.Destroy()
 }
 
@@ -2173,7 +2173,7 @@ func (c FfiConverterTypeVerificationMethod) Write(writer io.Writer, value Verifi
 
 type FfiDestroyerTypeVerificationMethod struct{}
 
-func (_ FfiDestroyerTypeVerificationMethod) Destroy(value VerificationMethod) {
+func (FfiDestroyerTypeVerificationMethod) Destroy(value VerificationMethod) {
 	value.Destroy()
 }
 
@@ -2207,7 +2207,7 @@ func (FfiConverterTypeAnonCryptAlg) Write(writer io.Writer, value AnonCryptAlg) 
 
 type FfiDestroyerTypeAnonCryptAlg struct{}
 
-func (_ FfiDestroyerTypeAnonCryptAlg) Destroy(value AnonCryptAlg) {
+func (FfiDestroyerTypeAnonCryptAlg) Destroy(value AnonCryptAlg) {
 }
 
 type AttachmentData interface {
@@ -2287,7 +2287,7 @@ func (FfiConverterTypeAttachmentData) Write(writer io.Writer, value AttachmentDa
 
 type FfiDestroyerTypeAttachmentData struct{}
 
-func (_ FfiDestroyerTypeAttachmentData) Destroy(value AttachmentData) {
+func (FfiDestroyerTypeAttachmentData) Destroy(value AttachmentData) {
 	value.Destroy()
 }
 
@@ -2319,7 +2319,7 @@ func (FfiConverterTypeAuthCryptAlg) Write(writer io.Writer, value AuthCryptAlg) 
 
 type FfiDestroyerTypeAuthCryptAlg struct{}
 
-func (_ FfiDestroyerTypeAuthCryptAlg) Destroy(value AuthCryptAlg) {
+func (FfiDestroyerTypeAuthCryptAlg) Destroy(value AuthCryptAlg) {
 }
 
 type ErrorCode uint
@@ -2351,7 +2351,7 @@ func (FfiConverterTypeErrorCode) Write(writer io.Writer, value ErrorCode) {
 
 type FfiDestroyerTypeErrorCode struct{}
 
-func (_ FfiDestroyerTypeErrorCode) Destroy(value ErrorCode) {
+func (FfiDestroyerTypeErrorCode) Destroy(value ErrorCode) {
 }
 
 type ErrorKind struct {
@@ -2392,7 +2392,7 @@ func (err ErrorKindDidNotResolved) Error() string {
 	return fmt.Sprintf("DidNotResolved: %s", err.message)
 }
 
-func (self ErrorKindDidNotResolved) Is(target error) bool {
+func (ErrorKindDidNotResolved) Is(target error) bool {
 	return target == ErrErrorKindDidNotResolved
 }
 
@@ -2410,7 +2410,7 @@ func (err ErrorKindDidUrlNotFound) Error() string {
 	return fmt.Sprintf("DidUrlNotFound: %s", err.message)
 }
 
-func (self ErrorKindDidUrlNotFound) Is(target error) bool {
+func (ErrorKindDidUrlNotFound) Is(target error) bool {
 	return target == ErrErrorKindDidUrlNotFound
 }
 
@@ -2428,7 +2428,7 @@ func (err ErrorKindSecretNotFound) Error() string {
 	return fmt.Sprintf("SecretNotFound: %s", err.message)
 }
 
-func (self ErrorKindSecretNotFound) Is(target error) bool {
+func (ErrorKindSecretNotFound) Is(target error) bool {
 	return target == ErrErrorKindSecretNotFound
 }
 
@@ -2446,7 +2446,7 @@ func (err ErrorKindMalformed) Error() string {
 	return fmt.Sprintf("Malformed: %s", err.message)
 }
 
-func (self ErrorKindMalformed) Is(target error) bool {
+func (ErrorKindMalformed) Is(target error) bool {
 	return target == ErrErrorKindMalformed
 }
 
@@ -2464,7 +2464,7 @@ func (err ErrorKindIoError) Error() string {
 	return fmt.Sprintf("IoError: %s", err.message)
 }
 
-func (self ErrorKindIoError) Is(target error) bool {
+func (ErrorKindIoError) Is(target error) bool {
 	return target == ErrErrorKindIoError
 }
 
@@ -2482,7 +2482,7 @@ func (err ErrorKindInvalidState) Error() string {
 	return fmt.Sprintf("InvalidState: %s", err.message)
 }
 
-func (self ErrorKindInvalidState) Is(target error) bool {
+func (ErrorKindInvalidState) Is(target error) bool {
 	return target == ErrErrorKindInvalidState
 }
 
@@ -2500,7 +2500,7 @@ func (err ErrorKindNoCompatibleCrypto) Error() string {
 	return fmt.Sprintf("NoCompatibleCrypto: %s", err.message)
 }
 
-func (self ErrorKindNoCompatibleCrypto) Is(target error) bool {
+func (ErrorKindNoCompatibleCrypto) Is(target error) bool {
 	return target == ErrErrorKindNoCompatibleCrypto
 }
 
@@ -2518,7 +2518,7 @@ func (err ErrorKindUnsupported) Error() string {
 	return fmt.Sprintf("Unsupported: %s", err.message)
 }
 
-func (self ErrorKindUnsupported) Is(target error) bool {
+func (ErrorKindUnsupported) Is(target error) bool {
 	return target == ErrErrorKindUnsupported
 }
 
@@ -2536,7 +2536,7 @@ func (err ErrorKindIllegalArgument) Error() string {
 	return fmt.Sprintf("IllegalArgument: %s", err.message)
 }
 
-func (self ErrorKindIllegalArgument) Is(target error) bool {
+func (ErrorKindIllegalArgument) Is(target error) bool {
 	return target == ErrErrorKindIllegalArgument
 }
 
@@ -2684,7 +2684,7 @@ func (FfiConverterTypeSecretMaterial) Write(writer io.Writer, value SecretMateri
 
 type FfiDestroyerTypeSecretMaterial struct{}
 
-func (_ FfiDestroyerTypeSecretMaterial) Destroy(value SecretMaterial) {
+func (FfiDestroyerTypeSecretMaterial) Destroy(value SecretMaterial) {
 	value.Destroy()
 }
 
@@ -2722,7 +2722,7 @@ func (FfiConverterTypeSecretType) Write(writer io.Writer, value SecretType) {
 
 type FfiDestroyerTypeSecretType struct{}
 
-func (_ FfiDestroyerTypeSecretType) Destroy(value SecretType) {
+func (FfiDestroyerTypeSecretType) Destroy(value SecretType) {
 }
 
 type ServiceKind interface {
@@ -2787,7 +2787,7 @@ func (FfiConverterTypeServiceKind) Write(writer io.Writer, value ServiceKind) {
 
 type FfiDestroyerTypeServiceKind struct{}
 
-func (_ FfiDestroyerTypeServiceKind) Destroy(value ServiceKind) {
+func (FfiDestroyerTypeServiceKind) Destroy(value ServiceKind) {
 	value.Destroy()
 }
 
@@ -2821,7 +2821,7 @@ func (FfiConverterTypeSignAlg) Write(writer io.Writer, value SignAlg) {
 
 type FfiDestroyerTypeSignAlg struct{}
 
-func (_ FfiDestroyerTypeSignAlg) Destroy(value SignAlg) {
+func (FfiDestroyerTypeSignAlg) Destroy(value SignAlg) {
 }
 
 type VerificationMaterial interface {
@@ -2901,7 +2901,7 @@ func (FfiConverterTypeVerificationMaterial) Write(writer io.Writer, value Verifi
 
 type FfiDestroyerTypeVerificationMaterial struct{}
 
-func (_ FfiDestroyerTypeVerificationMaterial) Destroy(value VerificationMaterial) {
+func (FfiDestroyerTypeVerificationMaterial) Destroy(value VerificationMaterial) {
 	value.Destroy()
 }
 
@@ -2939,7 +2939,7 @@ func (FfiConverterTypeVerificationMethodType) Write(writer io.Writer, value Veri
 
 type FfiDestroyerTypeVerificationMethodType struct{}
 
-func (_ FfiDestroyerTypeVerificationMethodType) Destroy(value VerificationMethodType) {
+func (FfiDestroyerTypeVerificationMethodType) Destroy(value VerificationMethodType) {
 }
 
 type uniffiCallbackResult C.int32_t
@@ -3757,7 +3757,7 @@ func (c FfiConverterOptionalUint64) Lift(rb RustBufferI) *uint64 {
 	return LiftFromRustBuffer[*uint64](c, rb)
 }
 
-func (_ FfiConverterOptionalUint64) Read(reader io.Reader) *uint64 {
+func (FfiConverterOptionalUint64) Read(reader io.Reader) *uint64 {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3769,7 +3769,7 @@ func (c FfiConverterOptionalUint64) Lower(value *uint64) RustBuffer {
 	return LowerIntoRustBuffer[*uint64](c, value)
 }
 
-func (_ FfiConverterOptionalUint64) Write(writer io.Writer, value *uint64) {
+func (FfiConverterOptionalUint64) Write(writer io.Writer, value *uint64) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3780,7 +3780,7 @@ func (_ FfiConverterOptionalUint64) Write(writer io.Writer, value *uint64) {
 
 type FfiDestroyerOptionalUint64 struct{}
 
-func (_ FfiDestroyerOptionalUint64) Destroy(value *uint64) {
+func (FfiDestroyerOptionalUint64) Destroy(value *uint64) {
 	if value != nil {
 		FfiDestroyerUint64{}.Destroy(*value)
 	}
@@ -3794,7 +3794,7 @@ func (c FfiConverterOptionalString) Lift(rb RustBufferI) *string {
 	return LiftFromRustBuffer[*string](c, rb)
 }
 
-func (_ FfiConverterOptionalString) Read(reader io.Reader) *string {
+func (FfiConverterOptionalString) Read(reader io.Reader) *string {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3806,7 +3806,7 @@ func (c FfiConverterOptionalString) Lower(value *string) RustBuffer {
 	return LowerIntoRustBuffer[*string](c, value)
 }
 
-func (_ FfiConverterOptionalString) Write(writer io.Writer, value *string) {
+func (FfiConverterOptionalString) Write(writer io.Writer, value *string) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3817,7 +3817,7 @@ func (_ FfiConverterOptionalString) Write(writer io.Writer, value *string) {
 
 type FfiDestroyerOptionalString struct{}
 
-func (_ FfiDestroyerOptionalString) Destroy(value *string) {
+func (FfiDestroyerOptionalString) Destroy(value *string) {
 	if value != nil {
 		FfiDestroyerString{}.Destroy(*value)
 	}
@@ -3831,7 +3831,7 @@ func (c FfiConverterOptionalTypeDIDDoc) Lift(rb RustBufferI) *DidDoc {
 	return LiftFromRustBuffer[*DidDoc](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeDIDDoc) Read(reader io.Reader) *DidDoc {
+func (FfiConverterOptionalTypeDIDDoc) Read(reader io.Reader) *DidDoc {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3843,7 +3843,7 @@ func (c FfiConverterOptionalTypeDIDDoc) Lower(value *DidDoc) RustBuffer {
 	return LowerIntoRustBuffer[*DidDoc](c, value)
 }
 
-func (_ FfiConverterOptionalTypeDIDDoc) Write(writer io.Writer, value *DidDoc) {
+func (FfiConverterOptionalTypeDIDDoc) Write(writer io.Writer, value *DidDoc) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3854,7 +3854,7 @@ func (_ FfiConverterOptionalTypeDIDDoc) Write(writer io.Writer, value *DidDoc) {
 
 type FfiDestroyerOptionalTypeDidDoc struct{}
 
-func (_ FfiDestroyerOptionalTypeDidDoc) Destroy(value *DidDoc) {
+func (FfiDestroyerOptionalTypeDidDoc) Destroy(value *DidDoc) {
 	if value != nil {
 		FfiDestroyerTypeDidDoc{}.Destroy(*value)
 	}
@@ -3868,7 +3868,7 @@ func (c FfiConverterOptionalTypeFromPrior) Lift(rb RustBufferI) *FromPrior {
 	return LiftFromRustBuffer[*FromPrior](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeFromPrior) Read(reader io.Reader) *FromPrior {
+func (FfiConverterOptionalTypeFromPrior) Read(reader io.Reader) *FromPrior {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3880,7 +3880,7 @@ func (c FfiConverterOptionalTypeFromPrior) Lower(value *FromPrior) RustBuffer {
 	return LowerIntoRustBuffer[*FromPrior](c, value)
 }
 
-func (_ FfiConverterOptionalTypeFromPrior) Write(writer io.Writer, value *FromPrior) {
+func (FfiConverterOptionalTypeFromPrior) Write(writer io.Writer, value *FromPrior) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3891,7 +3891,7 @@ func (_ FfiConverterOptionalTypeFromPrior) Write(writer io.Writer, value *FromPr
 
 type FfiDestroyerOptionalTypeFromPrior struct{}
 
-func (_ FfiDestroyerOptionalTypeFromPrior) Destroy(value *FromPrior) {
+func (FfiDestroyerOptionalTypeFromPrior) Destroy(value *FromPrior) {
 	if value != nil {
 		FfiDestroyerTypeFromPrior{}.Destroy(*value)
 	}
@@ -3905,7 +3905,7 @@ func (c FfiConverterOptionalTypeMessagingServiceMetadata) Lift(rb RustBufferI) *
 	return LiftFromRustBuffer[*MessagingServiceMetadata](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeMessagingServiceMetadata) Read(reader io.Reader) *MessagingServiceMetadata {
+func (FfiConverterOptionalTypeMessagingServiceMetadata) Read(reader io.Reader) *MessagingServiceMetadata {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3917,7 +3917,7 @@ func (c FfiConverterOptionalTypeMessagingServiceMetadata) Lower(value *Messaging
 	return LowerIntoRustBuffer[*MessagingServiceMetadata](c, value)
 }
 
-func (_ FfiConverterOptionalTypeMessagingServiceMetadata) Write(writer io.Writer, value *MessagingServiceMetadata) {
+func (FfiConverterOptionalTypeMessagingServiceMetadata) Write(writer io.Writer, value *MessagingServiceMetadata) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3928,7 +3928,7 @@ func (_ FfiConverterOptionalTypeMessagingServiceMetadata) Write(writer io.Writer
 
 type FfiDestroyerOptionalTypeMessagingServiceMetadata struct{}
 
-func (_ FfiDestroyerOptionalTypeMessagingServiceMetadata) Destroy(value *MessagingServiceMetadata) {
+func (FfiDestroyerOptionalTypeMessagingServiceMetadata) Destroy(value *MessagingServiceMetadata) {
 	if value != nil {
 		FfiDestroyerTypeMessagingServiceMetadata{}.Destroy(*value)
 	}
@@ -3942,7 +3942,7 @@ func (c FfiConverterOptionalTypeSecret) Lift(rb RustBufferI) *Secret {
 	return LiftFromRustBuffer[*Secret](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeSecret) Read(reader io.Reader) *Secret {
+func (FfiConverterOptionalTypeSecret) Read(reader io.Reader) *Secret {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3954,7 +3954,7 @@ func (c FfiConverterOptionalTypeSecret) Lower(value *Secret) RustBuffer {
 	return LowerIntoRustBuffer[*Secret](c, value)
 }
 
-func (_ FfiConverterOptionalTypeSecret) Write(writer io.Writer, value *Secret) {
+func (FfiConverterOptionalTypeSecret) Write(writer io.Writer, value *Secret) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -3965,7 +3965,7 @@ func (_ FfiConverterOptionalTypeSecret) Write(writer io.Writer, value *Secret) {
 
 type FfiDestroyerOptionalTypeSecret struct{}
 
-func (_ FfiDestroyerOptionalTypeSecret) Destroy(value *Secret) {
+func (FfiDestroyerOptionalTypeSecret) Destroy(value *Secret) {
 	if value != nil {
 		FfiDestroyerTypeSecret{}.Destroy(*value)
 	}
@@ -3979,7 +3979,7 @@ func (c FfiConverterOptionalTypeAnonCryptAlg) Lift(rb RustBufferI) *AnonCryptAlg
 	return LiftFromRustBuffer[*AnonCryptAlg](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeAnonCryptAlg) Read(reader io.Reader) *AnonCryptAlg {
+func (FfiConverterOptionalTypeAnonCryptAlg) Read(reader io.Reader) *AnonCryptAlg {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -3991,7 +3991,7 @@ func (c FfiConverterOptionalTypeAnonCryptAlg) Lower(value *AnonCryptAlg) RustBuf
 	return LowerIntoRustBuffer[*AnonCryptAlg](c, value)
 }
 
-func (_ FfiConverterOptionalTypeAnonCryptAlg) Write(writer io.Writer, value *AnonCryptAlg) {
+func (FfiConverterOptionalTypeAnonCryptAlg) Write(writer io.Writer, value *AnonCryptAlg) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4002,7 +4002,7 @@ func (_ FfiConverterOptionalTypeAnonCryptAlg) Write(writer io.Writer, value *Ano
 
 type FfiDestroyerOptionalTypeAnonCryptAlg struct{}
 
-func (_ FfiDestroyerOptionalTypeAnonCryptAlg) Destroy(value *AnonCryptAlg) {
+func (FfiDestroyerOptionalTypeAnonCryptAlg) Destroy(value *AnonCryptAlg) {
 	if value != nil {
 		FfiDestroyerTypeAnonCryptAlg{}.Destroy(*value)
 	}
@@ -4016,7 +4016,7 @@ func (c FfiConverterOptionalTypeAuthCryptAlg) Lift(rb RustBufferI) *AuthCryptAlg
 	return LiftFromRustBuffer[*AuthCryptAlg](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeAuthCryptAlg) Read(reader io.Reader) *AuthCryptAlg {
+func (FfiConverterOptionalTypeAuthCryptAlg) Read(reader io.Reader) *AuthCryptAlg {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -4028,7 +4028,7 @@ func (c FfiConverterOptionalTypeAuthCryptAlg) Lower(value *AuthCryptAlg) RustBuf
 	return LowerIntoRustBuffer[*AuthCryptAlg](c, value)
 }
 
-func (_ FfiConverterOptionalTypeAuthCryptAlg) Write(writer io.Writer, value *AuthCryptAlg) {
+func (FfiConverterOptionalTypeAuthCryptAlg) Write(writer io.Writer, value *AuthCryptAlg) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4039,7 +4039,7 @@ func (_ FfiConverterOptionalTypeAuthCryptAlg) Write(writer io.Writer, value *Aut
 
 type FfiDestroyerOptionalTypeAuthCryptAlg struct{}
 
-func (_ FfiDestroyerOptionalTypeAuthCryptAlg) Destroy(value *AuthCryptAlg) {
+func (FfiDestroyerOptionalTypeAuthCryptAlg) Destroy(value *AuthCryptAlg) {
 	if value != nil {
 		FfiDestroyerTypeAuthCryptAlg{}.Destroy(*value)
 	}
@@ -4053,7 +4053,7 @@ func (c FfiConverterOptionalTypeSignAlg) Lift(rb RustBufferI) *SignAlg {
 	return LiftFromRustBuffer[*SignAlg](c, rb)
 }
 
-func (_ FfiConverterOptionalTypeSignAlg) Read(reader io.Reader) *SignAlg {
+func (FfiConverterOptionalTypeSignAlg) Read(reader io.Reader) *SignAlg {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -4065,7 +4065,7 @@ func (c FfiConverterOptionalTypeSignAlg) Lower(value *SignAlg) RustBuffer {
 	return LowerIntoRustBuffer[*SignAlg](c, value)
 }
 
-func (_ FfiConverterOptionalTypeSignAlg) Write(writer io.Writer, value *SignAlg) {
+func (FfiConverterOptionalTypeSignAlg) Write(writer io.Writer, value *SignAlg) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4076,7 +4076,7 @@ func (_ FfiConverterOptionalTypeSignAlg) Write(writer io.Writer, value *SignAlg)
 
 type FfiDestroyerOptionalTypeSignAlg struct{}
 
-func (_ FfiDestroyerOptionalTypeSignAlg) Destroy(value *SignAlg) {
+func (FfiDestroyerOptionalTypeSignAlg) Destroy(value *SignAlg) {
 	if value != nil {
 		FfiDestroyerTypeSignAlg{}.Destroy(*value)
 	}
@@ -4090,7 +4090,7 @@ func (c FfiConverterOptionalSequenceString) Lift(rb RustBufferI) *[]string {
 	return LiftFromRustBuffer[*[]string](c, rb)
 }
 
-func (_ FfiConverterOptionalSequenceString) Read(reader io.Reader) *[]string {
+func (FfiConverterOptionalSequenceString) Read(reader io.Reader) *[]string {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -4102,7 +4102,7 @@ func (c FfiConverterOptionalSequenceString) Lower(value *[]string) RustBuffer {
 	return LowerIntoRustBuffer[*[]string](c, value)
 }
 
-func (_ FfiConverterOptionalSequenceString) Write(writer io.Writer, value *[]string) {
+func (FfiConverterOptionalSequenceString) Write(writer io.Writer, value *[]string) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4113,7 +4113,7 @@ func (_ FfiConverterOptionalSequenceString) Write(writer io.Writer, value *[]str
 
 type FfiDestroyerOptionalSequenceString struct{}
 
-func (_ FfiDestroyerOptionalSequenceString) Destroy(value *[]string) {
+func (FfiDestroyerOptionalSequenceString) Destroy(value *[]string) {
 	if value != nil {
 		FfiDestroyerSequenceString{}.Destroy(*value)
 	}
@@ -4127,7 +4127,7 @@ func (c FfiConverterOptionalSequenceTypeAttachment) Lift(rb RustBufferI) *[]Atta
 	return LiftFromRustBuffer[*[]Attachment](c, rb)
 }
 
-func (_ FfiConverterOptionalSequenceTypeAttachment) Read(reader io.Reader) *[]Attachment {
+func (FfiConverterOptionalSequenceTypeAttachment) Read(reader io.Reader) *[]Attachment {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -4139,7 +4139,7 @@ func (c FfiConverterOptionalSequenceTypeAttachment) Lower(value *[]Attachment) R
 	return LowerIntoRustBuffer[*[]Attachment](c, value)
 }
 
-func (_ FfiConverterOptionalSequenceTypeAttachment) Write(writer io.Writer, value *[]Attachment) {
+func (FfiConverterOptionalSequenceTypeAttachment) Write(writer io.Writer, value *[]Attachment) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4150,7 +4150,7 @@ func (_ FfiConverterOptionalSequenceTypeAttachment) Write(writer io.Writer, valu
 
 type FfiDestroyerOptionalSequenceTypeAttachment struct{}
 
-func (_ FfiDestroyerOptionalSequenceTypeAttachment) Destroy(value *[]Attachment) {
+func (FfiDestroyerOptionalSequenceTypeAttachment) Destroy(value *[]Attachment) {
 	if value != nil {
 		FfiDestroyerSequenceTypeAttachment{}.Destroy(*value)
 	}
@@ -4164,7 +4164,7 @@ func (c FfiConverterOptionalMapStringTypeJsonValue) Lift(rb RustBufferI) *map[st
 	return LiftFromRustBuffer[*map[string]JsonValue](c, rb)
 }
 
-func (_ FfiConverterOptionalMapStringTypeJsonValue) Read(reader io.Reader) *map[string]JsonValue {
+func (FfiConverterOptionalMapStringTypeJsonValue) Read(reader io.Reader) *map[string]JsonValue {
 	if readInt8(reader) == 0 {
 		return nil
 	}
@@ -4176,7 +4176,7 @@ func (c FfiConverterOptionalMapStringTypeJsonValue) Lower(value *map[string]Json
 	return LowerIntoRustBuffer[*map[string]JsonValue](c, value)
 }
 
-func (_ FfiConverterOptionalMapStringTypeJsonValue) Write(writer io.Writer, value *map[string]JsonValue) {
+func (FfiConverterOptionalMapStringTypeJsonValue) Write(writer io.Writer, value *map[string]JsonValue) {
 	if value == nil {
 		writeInt8(writer, 0)
 	} else {
@@ -4187,7 +4187,7 @@ func (_ FfiConverterOptionalMapStringTypeJsonValue) Write(writer io.Writer, valu
 
 type FfiDestroyerOptionalMapStringTypeJsonValue struct{}
 
-func (_ FfiDestroyerOptionalMapStringTypeJsonValue) Destroy(value *map[string]JsonValue) {
+func (FfiDestroyerOptionalMapStringTypeJsonValue) Destroy(value *map[string]JsonValue) {
 	if value != nil {
 		FfiDestroyerMapStringTypeJsonValue{}.Destroy(*value)
 	}
@@ -4459,7 +4459,7 @@ func (c FfiConverterMapStringTypeJsonValue) Lift(rb RustBufferI) map[string]Json
 	return LiftFromRustBuffer[map[string]JsonValue](c, rb)
 }
 
-func (_ FfiConverterMapStringTypeJsonValue) Read(reader io.Reader) map[string]JsonValue {
+func (FfiConverterMapStringTypeJsonValue) Read(reader io.Reader) map[string]JsonValue {
 	result := make(map[string]JsonValue)
 	length := readInt32(reader)
 	for i := int32(0); i < length; i++ {
@@ -4474,7 +4474,7 @@ func (c FfiConverterMapStringTypeJsonValue) Lower(value map[string]JsonValue) Ru
 	return LowerIntoRustBuffer[map[string]JsonValue](c, value)
 }
 
-func (_ FfiConverterMapStringTypeJsonValue) Write(writer io.Writer, mapValue map[string]JsonValue) {
+func (FfiConverterMapStringTypeJsonValue) Write(writer io.Writer, mapValue map[string]JsonValue) {
 	if len(mapValue) > math.MaxInt32 {
 		panic("map[string]JsonValue is too large to fit into Int32")
 	}
@@ -4488,7 +4488,7 @@ func (_ FfiConverterMapStringTypeJsonValue) Write(writer io.Writer, mapValue map
 
 type FfiDestroyerMapStringTypeJsonValue struct{}
 
-func (_ FfiDestroyerMapStringTypeJsonValue) Destroy(mapValue map[string]JsonValue) {
+func (FfiDestroyerMapStringTypeJsonValue) Destroy(mapValue map[string]JsonValue) {
 	for key, value := range mapValue {
 		FfiDestroyerString{}.Destroy(key)
 		FfiDestroyerTypeJsonValue{}.Destroy(value)

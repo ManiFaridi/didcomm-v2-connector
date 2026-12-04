@@ -323,7 +323,7 @@ func (h *CoordinateMediation) handleMediationRequest(message didcomm.Message, be
 	}
 
 	// Grant Message
-	routingKey, err := mediator.NumAlgo2(service, *&h.mediator.SecretsResolver, *&h.mediator.DidResolver)
+	routingKey, err := mediator.NumAlgo2(service, h.mediator.SecretsResolver, h.mediator.DidResolver)
 	if err != nil {
 		return PR_INTERNAL_SERVER_ERROR, err
 	}

@@ -136,7 +136,7 @@ func (rt *Routing) handleForward(message didcomm.Message, inbound bool) (pr Prob
 						}
 					}
 
-					return PR_COULD_NOT_FORWARD_MESSAGE, errors.New("No compatible endpoint found in the list")
+					return PR_COULD_NOT_FORWARD_MESSAGE, errors.New("no compatible endpoint found in the list")
 				}
 
 			} else {

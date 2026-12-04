@@ -18,3 +18,22 @@ The RustBuffer tests exercise native allocation, binary and UTF-8 round trips,
 and freeing buffers. The binding initialization also checks UniFFI checksums.
 Updating the native source or Cargo dependencies requires rerunning this suite.
 This test build does not change the service Dockerfile or its deployed image.
+
+## Non-security lint maintenance
+
+The checked-in UniFFI Go binding has local Go-compatibility and style changes.
+If the binding is regenerated, retain the defined `RustBuffer` type and C-boundary
+conversions, omit unused receiver names, and use lower-case diagnostic sentences.
+Run the native round-trip tests above after regeneration; the ABI and callback
+contracts must remain unchanged.
+
+Connection-manager error sentinels use `Err...` names. The earlier `ERROR_...`
+names remain aliases of the same values so existing callers and comparisons work.
+The unused Cassandra group helper and redundant address/dereference expressions
+have been removed. No linter check is disabled.
+
+The unfiltered Staticcheck 0.8.2 run on Go 1.26.11 still reports eight existing
+diagnostics in `cmd/api/message.go` and `mediator/peerdid.go`, in the signed-token
+generation/verification paths. These paths are outside this non-security cleanup;
+their source and behavior are unchanged. Staticcheck therefore still exits
+nonzero. The full Go race suite is a separate check and passes.
