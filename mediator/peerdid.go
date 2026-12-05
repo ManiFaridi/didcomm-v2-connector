@@ -184,12 +184,12 @@ func GenerateSignedToken(did string, payload jwt.MapClaims, secretResolver secre
 	}
 
 	if len(doc.Authentication) == 0 {
-		return "", errors.New("No auth key found")
+		return "", errors.New("no auth key found")
 	}
 
 	secret := secretResolver.GetPlainSecret(doc.Authentication[0])
 	if secret == nil {
-		return "", errors.New("No secret found")
+		return "", errors.New("no secret found")
 	}
 
 	_, by, err := multibase.Decode(secret.SecretMaterial.(didcomm.SecretMaterialMultibase).PrivateKeyMultibase)
@@ -213,12 +213,12 @@ func VerifySignedToken(tokenString, did string, secretResolver secretsresolver.A
 	}
 
 	if len(doc.Authentication) == 0 {
-		return "", errors.New("No auth key found")
+		return "", errors.New("no auth key found")
 	}
 
 	secret := secretResolver.GetPlainSecret(doc.Authentication[0])
 	if secret == nil {
-		return "", errors.New("No secret found")
+		return "", errors.New("no secret found")
 	}
 
 	_, by, err := multibase.Decode(secret.SecretMaterial.(didcomm.SecretMaterialMultibase).PrivateKeyMultibase)
@@ -238,7 +238,7 @@ func VerifySignedToken(tokenString, did string, secretResolver secretsresolver.A
 	tok, err := jwt.Parse(strings.TrimLeft(tokenString, " "), func(token *jwt.Token) (interface{}, error) {
 		// Überprüfen Sie, ob der Signierungs-Algorithmus korrekt ist
 		if _, ok := token.Method.(*jwt.SigningMethodEd25519); !ok {
-			return nil, fmt.Errorf("Unsupported Algorithm: %v", token.Header["alg"])
+			return nil, fmt.Errorf("unsupported algorithm: %v", token.Header["alg"])
 		}
 
 		return ed25519.PrivateKey(by[2:]).Public(), nil
@@ -247,7 +247,7 @@ func VerifySignedToken(tokenString, did string, secretResolver secretsresolver.A
 	claims, ok := tok.Claims.(jwt.MapClaims)
 
 	if !tok.Valid || !ok {
-		return "", errors.New("Token not valid")
+		return "", errors.New("token not valid")
 	}
 
 	return claims["invitationId"].(string), nil

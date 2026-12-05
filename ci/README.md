@@ -32,8 +32,12 @@ names remain aliases of the same values so existing callers and comparisons work
 The unused Cassandra group helper and redundant address/dereference expressions
 have been removed. No linter check is disabled.
 
-The unfiltered Staticcheck 0.8.2 run on Go 1.26.11 still reports eight existing
-diagnostics in `cmd/api/message.go` and `mediator/peerdid.go`, in the signed-token
-generation/verification paths. These paths are outside this non-security cleanup;
-their source and behavior are unchanged. Staticcheck therefore still exits
-nonzero. The full Go race suite is a separate check and passes.
+Six diagnostic strings in the signed-token helpers now start with lower-case
+letters. Only their wording changes; signing, validation, control flow and error
+handling remain unchanged.
+
+The unfiltered Staticcheck 0.8.2 run on Go 1.26.11 still reports two existing
+unused-error diagnostics (SA4006) in `cmd/api/message.go` and
+`mediator/peerdid.go`. Their remediation is outside this non-security cleanup.
+Staticcheck therefore still exits nonzero; no check is filtered or disabled.
+The full Go race suite is a separate check and passes.
